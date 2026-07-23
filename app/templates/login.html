@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Log in</h1>
+    <form id="login-form">
+        <label>
+            Email
+            <input type="email" id="email" required>
+        </label>
+        <label>
+            Password
+            <input type="password" id="password" required>
+        </label>
+        <button type="submit">Log in</button>
+    </form>
+    <p class="error" id="error-msg"></p>
+    <p class="link">Don't have an account? <a href="/register">Register</a></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/app.js"></script>
+<script>
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+    const errorEl = document.getElementById("error-msg");
+    errorEl.textContent = "";
+
+    try {
+        const res = await fetch("/api/v1/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+        });
+        if (!res.ok) {
+            const data = await res.json();
+            throw new Error(data.detail || "Login failed");
+        }
+        window.location.href = "/dashboard";
+    } catch (err) {
+        errorEl.textContent = err.message;
+    }
+});
+</script>
+{% endblock %}
